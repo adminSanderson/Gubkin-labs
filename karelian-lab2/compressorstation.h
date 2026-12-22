@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include <vector>
+#include <unordered_map>
 
 using namespace std; // мои хотелки :)
 
@@ -14,10 +14,11 @@ class CompressorStation {
         int stationClass;
 };
 
-void addCompressorStation(CompressorStation& station, int& idStation);
+void addCompressorStation(unordered_map<int, CompressorStation>& stations,
+                          int& idStation);
 
-void editStation(vector<CompressorStation>& stations);
+void editStation(unordered_map<int, CompressorStation>& stations);
 
 // Поиск КС по фильтру
 
-void findStations(vector<CompressorStation>& stations);
+unordered_map<int, CompressorStation> findStations(unordered_map<int, CompressorStation>& stations);

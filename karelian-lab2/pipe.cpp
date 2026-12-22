@@ -4,29 +4,32 @@
 
 #include <iostream>
 
-void addPipe(Pipe& pipe, int& idPipe) {
-    pipe.id = idPipe++;
+void addPipe(unordered_map<int, Pipe>& pipes, int& idPipe) {
+    Pipe pipe;
+    pipe.id = idPipe;
 
     pipe.name = readWord("Enter pipe name: ");
     pipe.length = readInt("Enter pipe length: ");
     pipe.diameter = readInt("Enter pipe diameter: ");
     pipe.underRepair = readBool("Under repair? (1 - yes, 0 - no): ");
 
+    pipes[idPipe++] = pipe;
+
     logAction("Added pipe ID: " + to_string(pipe.id));
 }
 
-void editPipe(vector<Pipe>& pipes) {
+void editPipe(unordered_map<int, Pipe>& pipes) {
     int idp = readInt("Write pipe's ID: ");
 
-    for (Pipe& pipe : pipes) {
-        if (pipe.id == idp) {
-            pipe.underRepair = !pipe.underRepair;
+    auto it = pipes.find(idp);
 
-            cout << "Pipe edited!" << endl;
+    if (it != pipes.end()) {
+        it->second.underRepair = !it->second.underRepair;
 
-            logAction("Edited pipe ID: " + to_string(pipe.id));
-            return;
-        }
+        cout << "Pipe edited!" << endl;
+
+        logAction("Edited pipe ID: " + to_string(it->second.id));
+        return;
     }
 
     cout << "WRONG!" << endl;
@@ -35,8 +38,8 @@ void editPipe(vector<Pipe>& pipes) {
 
 // Поиск труб по фильтру
 
-vector<int> findPipes(vector<Pipe>& pipes) {
-    vector<int> found;
+unordered_map<int, Pipe> findPipes(unordered_map<int, Pipe>& pipes) {
+    unordered_map<int, Pipe> found;
 
     cout << "Search pipes by:" << endl;
     cout << "0 - Name" << endl;
@@ -46,18 +49,18 @@ vector<int> findPipes(vector<Pipe>& pipes) {
     if (choice == 0) {
         string name = readWord("Enter pipe name: ");
 
-        for (int i = 0; i < (int)pipes.size(); i++) {
-            if (pipes[i].name == name) {
-                found.push_back(i);
+        for (auto& [id, pipe] : pipes) {
+            if (pipe.name == name) {
+                found[id] = pipe;
             }
         }
     }
     else if (choice == 1) {
         bool repair = readBool("Under repair? (1 - yes, 0 - no): ");
 
-        for (int i = 0; i < (int)pipes.size(); i++) {
-            if (pipes[i].underRepair == repair) {
-                found.push_back(i);
+        for (auto& [id, pipe] : pipes) {
+            if (pipe.underRepair == repair) {
+                found[id] = pipe;
             }
         }
     }
@@ -70,21 +73,21 @@ vector<int> findPipes(vector<Pipe>& pipes) {
 
 // Пакетное редактирование труб
 
-void batchEditPipes(vector<Pipe>& pipes) {
-    vector<int> found = findPipes(pipes);
+void batchEditPipes(unordered_map<int, Pipe>& pipes) {
+    unordered_map<int, Pipe> found = findPipes(pipes);
 
     if (found.empty()) {
         cout << "Nothing found!" << endl;
         logAction("Batch edit: nothing found");
         return;
     }
-
+    
     cout << "\nFound pipes:" << endl;
 
-    for (int i : found) {
-        cout << "ID: " << pipes[i].id
-             << " Name: " << pipes[i].name
-             << " Under repair: " << pipes[i].underRepair << endl;
+    for (const auto& [id, pipe] : found) {
+        cout << "ID: " << pipe.id
+             << " Name: " << pipe.name
+             << " Under repair: " << pipe.underRepair << endl;
     }
 
     cout << "\nEdit all found pipes - 0" << endl;
@@ -94,8 +97,8 @@ void batchEditPipes(vector<Pipe>& pipes) {
     bool newRepair = readBool("Set under repair? (1 - yes, 0 - no): ");
 
     if (choice == 0) {
-        for (int i : found) {
-            pipes[i].underRepair = newRepair;
+        for (const auto& [id, pipe] : found) {
+            pipes[id].underRepair = newRepair;
         }
 
         cout << "All found pipes edited!" << endl;
@@ -107,9 +110,9 @@ void batchEditPipes(vector<Pipe>& pipes) {
         while (idp != 0) {
             bool isFound = false;
 
-            for (int i : found) {
-                if (pipes[i].id == idp) {
-                    pipes[i].underRepair = newRepair;
+            for (const auto& [id, pipe] : found) {
+                if (id == idp) {
+                    pipes[id].underRepair = newRepair;
                     cout << "Pipe edited!" << endl;
                     isFound = true;
 

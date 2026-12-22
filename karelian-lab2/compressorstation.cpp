@@ -3,30 +3,35 @@
 #include "input.h"
 
 #include <iostream>
+#include <unordered_map>
 
-void addCompressorStation(CompressorStation& station, int& idStation) {
-    station.id = idStation++;
+void addCompressorStation(unordered_map<int, CompressorStation>& stations,
+                          int& idStation) {
+    CompressorStation station;
+    station.id = idStation;
 
     station.name = readWord("Enter station name: ");
     station.workshopecount = readInt("Enter number of workshops: ");
     station.workshopworkingcount = readInt("Enter number of working workshops: ");
     station.stationClass = readInt("Enter station class: ");
 
+    stations[idStation++] = station;
+
     logAction("Added station ID: " + to_string(station.id));
 }
 
-void editStation(vector<CompressorStation>& stations) {
+void editStation(unordered_map<int, CompressorStation>& stations) {
     int idp = readInt("Write station's ID: ");
 
-    for (CompressorStation& station : stations) {
-        if (station.id == idp) {
-            station.workshopworkingcount = 0;
+    auto it = stations.find(idp);
 
-            cout << "All workshops stopped!" << endl;
+    if (it != stations.end()) {
+        it->second.workshopworkingcount = 0;
 
-            logAction("Edited station ID: " + to_string(station.id));
-            return;
-        }
+        cout << "All workshops stopped!" << endl;
+
+        logAction("Edited station ID: " + to_string(it->second.id));
+        return;
     }
 
     cout << "WRONG!" << endl;
@@ -35,7 +40,10 @@ void editStation(vector<CompressorStation>& stations) {
 
 // Поиск КС по фильтру
 
-void findStations(vector<CompressorStation>& stations) {
+unordered_map<int, CompressorStation> findStations(
+    unordered_map<int, CompressorStation>& stations) {
+    unordered_map<int, CompressorStation> found;
+
     cout << "Search stations by:" << endl;
     cout << "0 - Name" << endl;
     cout << "1 - Percentage of unused workshops" << endl;
@@ -44,28 +52,23 @@ void findStations(vector<CompressorStation>& stations) {
     if (choice == 0) {
         string name = readWord("Enter station name: ");
 
-        for (CompressorStation& station : stations) {
+        for (const auto& [id, station] : stations) {
             if (station.name == name) {
-                cout << "ID: " << station.id << endl;
-                cout << "Name: " << station.name << endl;
-                cout << "Workshops: " << station.workshopecount << endl;
-                cout << "Working workshops: " << station.workshopworkingcount << endl;
+                found[id] = station;
             }
         }
     }
     else if (choice == 1) {
         double percent = readDouble("Enter percentage of unused workshops: ");
 
-        for (CompressorStation& station : stations) {
+        for (const auto& [id, station] : stations) {
             if (station.workshopecount > 0) {
                 double unused = 100.0 *
                     (station.workshopecount - station.workshopworkingcount)
                     / station.workshopecount;
 
                 if (unused == percent) {
-                    cout << "ID: " << station.id << endl;
-                    cout << "Name: " << station.name << endl;
-                    cout << "Unused workshops: " << unused << "%" << endl;
+                    found[id] = station;
                 }
             }
         }
@@ -75,4 +78,6 @@ void findStations(vector<CompressorStation>& stations) {
     }
 
     logAction("Searched compressor stations");
+
+    return found;
 }

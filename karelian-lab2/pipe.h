@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include <vector>
+#include <unordered_map>
 
 using namespace std; // мои хотелки :)
 
@@ -14,14 +14,10 @@ class Pipe {
         bool underRepair = false;
 };
 
-void addPipe(Pipe& pipe, int& idPipe);
+void addPipe(unordered_map<int, Pipe>& pipes, int& idPipe);
 
-void editPipe(vector<Pipe>& pipes);
+void editPipe(unordered_map<int, Pipe>& pipes);
 
-// Поиск труб по фильтру
+unordered_map<int, Pipe> findPipes(unordered_map<int, Pipe>& pipes);
 
-vector<int> findPipes(vector<Pipe>& pipes);
-
-// Пакетное редактирование труб
-
-void batchEditPipes(vector<Pipe>& pipes);
+void batchEditPipes(unordered_map<int, Pipe>& pipes);

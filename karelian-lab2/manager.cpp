@@ -4,11 +4,13 @@
 
 #include <iostream>
 #include <fstream>
+#include <unordered_map>
 
-void showObjects(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
+void showObjects(unordered_map<int, Pipe>& pipes,
+                 unordered_map<int, CompressorStation>& stations) {
     cout << "\n===== PIPES =====" << endl;
 
-    for (Pipe& pipe : pipes) {
+    for (const auto& [id, pipe] : pipes) {
         cout << "ID: " << pipe.id << endl;
         cout << "Name: " << pipe.name << endl;
         cout << "Length: " << pipe.length << endl;
@@ -19,7 +21,7 @@ void showObjects(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
 
     cout << "\n===== COMPRESSOR STATIONS =====" << endl;
 
-    for (CompressorStation& station : stations) {
+    for (const auto& [id, station] : stations) {
         cout << "ID: " << station.id << endl;
         cout << "Name: " << station.name << endl;
         cout << "Workshops: " << station.workshopecount << endl;
@@ -33,30 +35,44 @@ void showObjects(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
 
 // Общий поиск объектов
 
-void searchObjects(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
+void searchObjects(unordered_map<int, Pipe>& pipes,
+                   unordered_map<int, CompressorStation>& stations) {
     int choice = readInt("Search Pipe - 0 or Station - 1: ");
 
     if (choice == 0) {
-        vector<int> found = findPipes(pipes);
+        unordered_map<int, Pipe> found = findPipes(pipes);
 
         if (found.empty()) {
             cout << "Nothing found!" << endl;
         }
 
-        for (int i : found) {
-            cout << "ID: " << pipes[i].id << endl;
-            cout << "Name: " << pipes[i].name << endl;
-            cout << "Length: " << pipes[i].length << endl;
-            cout << "Diameter: " << pipes[i].diameter << endl;
+        for (const auto& [id, pipe] : found) {
+            cout << "ID: " << pipe.id << endl;
+            cout << "Name: " << pipe.name << endl;
+            cout << "Length: " << pipe.length << endl;
+            cout << "Diameter: " << pipe.diameter << endl;
             cout << "Under repair: "
-                 << (pipes[i].underRepair ? "Yes" : "No") << endl;
+                 << (pipe.underRepair ? "Yes" : "No") << endl;
             cout << "------------------" << endl;
         }
 
         logAction("Searched pipes");
     }
     else if (choice == 1) {
-        findStations(stations);
+        unordered_map<int, CompressorStation> found = findStations(stations);
+
+        if (found.empty()) {
+            cout << "Nothing found!" << endl;
+        }
+
+        for (const auto& [id, station] : found) {
+            cout << "ID: " << station.id << endl;
+            cout << "Name: " << station.name << endl;
+            cout << "Workshops: " << station.workshopecount << endl;
+            cout << "Working workshops: " << station.workshopworkingcount << endl;
+            cout << "Station class: " << station.stationClass << endl;
+            cout << "------------------" << endl;
+        }
     }
     else {
         cout << "WRONG!" << endl;
@@ -65,20 +81,21 @@ void searchObjects(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
 
 // Удаление объектов по ID
 
-void deleteById(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
+void deleteById(unordered_map<int, Pipe>& pipes,
+                unordered_map<int, CompressorStation>& stations) {
     int choice = readInt("Delete Pipe - 0 or Station - 1: ");
 
     if (choice == 0) {
         int idp = readInt("Enter pipe ID: ");
 
-        for (auto it = pipes.begin(); it != pipes.end(); ++it) {
-            if (it->id == idp) {
-                pipes.erase(it);
+        auto it = pipes.find(idp);
 
-                cout << "Pipe deleted!" << endl;
-                logAction("Deleted pipe ID: " + to_string(idp));
-                return;
-            }
+        if (it != pipes.end()) {
+            pipes.erase(it);
+
+            cout << "Pipe deleted!" << endl;
+            logAction("Deleted pipe ID: " + to_string(idp));
+            return;
         }
 
         cout << "Pipe not found!" << endl;
@@ -86,14 +103,14 @@ void deleteById(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
     else if (choice == 1) {
         int idp = readInt("Enter station ID: ");
 
-        for (auto it = stations.begin(); it != stations.end(); ++it) {
-            if (it->id == idp) {
-                stations.erase(it);
+        auto it = stations.find(idp);
 
-                cout << "Station deleted!" << endl;
-                logAction("Deleted station ID: " + to_string(idp));
-                return;
-            }
+        if (it != stations.end()) {
+            stations.erase(it);
+
+            cout << "Station deleted!" << endl;
+            logAction("Deleted station ID: " + to_string(idp));
+            return;
         }
 
         cout << "Station not found!" << endl;
@@ -105,7 +122,8 @@ void deleteById(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
 
 // Сохранение в файл
 
-void saveToFile(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
+void saveToFile(unordered_map<int, Pipe>& pipes,
+                unordered_map<int, CompressorStation>& stations) {
     string filename = readWord("Enter filename: ");
 
     ofstream file(filename);
@@ -116,13 +134,13 @@ void saveToFile(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
         return;
     }
 
-    for (Pipe& pipe : pipes) {
+    for (const auto& [id, pipe] : pipes) {
         file << "P " << pipe.id << " " << pipe.name << " "
              << pipe.length << " " << pipe.diameter << " "
              << pipe.underRepair << endl;
     }
 
-    for (CompressorStation& station : stations) {
+    for (const auto& [id, station] : stations) {
         file << "S " << station.id << " " << station.name << " "
              << station.workshopecount << " "
              << station.workshopworkingcount << " "
@@ -137,8 +155,8 @@ void saveToFile(vector<Pipe>& pipes, vector<CompressorStation>& stations) {
 
 // Загрузка из файла
 
-void loadFromFile(vector<Pipe>& pipes,
-                  vector<CompressorStation>& stations,
+void loadFromFile(unordered_map<int, Pipe>& pipes,
+                  unordered_map<int, CompressorStation>& stations,
                   int& idPipe, int& idStation) {
 
     string filename = readWord("Enter filename: ");
@@ -168,7 +186,7 @@ void loadFromFile(vector<Pipe>& pipes,
 
             if (file.fail()) break;
 
-            pipes.push_back(pipe);
+            pipes[pipe.id] = pipe;
 
             if (pipe.id >= idPipe) {
                 idPipe = pipe.id + 1;
@@ -184,7 +202,7 @@ void loadFromFile(vector<Pipe>& pipes,
 
             if (file.fail()) break;
 
-            stations.push_back(station);
+            stations[station.id] = station;
 
             if (station.id >= idStation) {
                 idStation = station.id + 1;

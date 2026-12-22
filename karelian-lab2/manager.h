@@ -1,30 +1,34 @@
 #pragma once
 
-#include <vector>
+#include <unordered_map>
 
 #include "pipe.h"
 #include "compressorstation.h"
 
 using namespace std; // мои хотелки :)
 
-void showObjects(vector<Pipe>& pipes, vector<CompressorStation>& stations);
+void showObjects(unordered_map<int, Pipe>& pipes,
+                 unordered_map<int, CompressorStation>& stations);
 
 // Общий поиск объектов
 
-void searchObjects(vector<Pipe>& pipes, vector<CompressorStation>& stations);
+void searchObjects(unordered_map<int, Pipe>& pipes,
+                   unordered_map<int, CompressorStation>& stations);
 
 // Удаление объектов по ID
 
-void deleteById(vector<Pipe>& pipes, vector<CompressorStation>& stations);
+void deleteById(unordered_map<int, Pipe>& pipes,
+                unordered_map<int, CompressorStation>& stations);
 
 // Сохранение в файл
 
-void saveToFile(vector<Pipe>& pipes, vector<CompressorStation>& stations);
+void saveToFile(unordered_map<int, Pipe>& pipes,
+                unordered_map<int, CompressorStation>& stations);
 
 // Загрузка из файла
 
-void loadFromFile(vector<Pipe>& pipes,
-                  vector<CompressorStation>& stations,
+void loadFromFile(unordered_map<int, Pipe>& pipes,
+                  unordered_map<int, CompressorStation>& stations,
                   int& idPipe, int& idStation);
 
 void printMenu();

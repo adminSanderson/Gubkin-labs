@@ -1,5 +1,6 @@
 #include <iostream>
 #include <vector>
+#include <unordered_map>
 
 #include "pipe.h"
 #include "compressorstation.h"
@@ -8,10 +9,13 @@
 #include "input.h"
 
 using namespace std; // мои хотелки :)
+// id in static pole
 
 int main() {
-    vector<Pipe> pipes;
-    vector<CompressorStation> stations;
+    // vector<Pipe> pipes;
+    // vector<CompressorStation> stations;
+    unordered_map<int, Pipe> pipes;
+    unordered_map<int, CompressorStation> stations;
 
     int idPipe = 1;
     int idStation = 1;
@@ -22,23 +26,13 @@ int main() {
         int choice = readInt("Your choice: ");
 
         switch (choice) {
-        case 1: {
-            Pipe pipe;
-
-            addPipe(pipe, idPipe);
-            pipes.push_back(pipe);
-
+        case 1:
+            addPipe(pipes, idPipe);
             break;
-        }
 
-        case 2: {
-            CompressorStation station;
-
-            addCompressorStation(station, idStation);
-            stations.push_back(station);
-
+        case 2:
+            addCompressorStation(stations, idStation);
             break;
-        }
 
         case 3:
             showObjects(pipes, stations);

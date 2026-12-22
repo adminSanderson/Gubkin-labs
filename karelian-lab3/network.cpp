@@ -35,11 +35,11 @@ void connectStations(vector<Pipe>& pipes,
                      vector<CompressorStation>& stations,
                      int& idPipe) {
 
-    if (stations.size() < 2) {
-        cout << "Need at least two stations to build a network!" << endl;
-        logAction("Failed to connect stations: not enough stations");
-        return;
-    }
+    // if (stations.size() < 2) {
+    //     cout << "Need at least two stations to build a network!" << endl;
+    //     logAction("Failed to connect stations: not enough stations");
+    //     return;
+    // }
 
     int inputId = readInt("Enter input station ID: ");
     int outputId = readInt("Enter output station ID: ");
