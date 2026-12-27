@@ -30,7 +30,7 @@ void showObjects(unordered_map<int, Pipe>& pipes,
         cout << "------------------" << endl;
     }
 
-    logAction("Displayed all objects");
+    logAction(LOG_SHOW);
 }
 
 // Общий поиск объектов
@@ -56,7 +56,7 @@ void searchObjects(unordered_map<int, Pipe>& pipes,
             cout << "------------------" << endl;
         }
 
-        logAction("Searched pipes");
+        logAction(LOG_SEARCH, "0");
     }
     else if (choice == 1) {
         unordered_map<int, CompressorStation> found = findStations(stations);
@@ -73,6 +73,8 @@ void searchObjects(unordered_map<int, Pipe>& pipes,
             cout << "Station class: " << station.stationClass << endl;
             cout << "------------------" << endl;
         }
+
+        logAction(LOG_SEARCH, "1");
     }
     else {
         cout << "WRONG!" << endl;
@@ -94,7 +96,7 @@ void deleteById(unordered_map<int, Pipe>& pipes,
             pipes.erase(it);
 
             cout << "Pipe deleted!" << endl;
-            logAction("Deleted pipe ID: " + to_string(idp));
+            logAction(LOG_DELETE, "P " + to_string(idp));
             return;
         }
 
@@ -109,7 +111,7 @@ void deleteById(unordered_map<int, Pipe>& pipes,
             stations.erase(it);
 
             cout << "Station deleted!" << endl;
-            logAction("Deleted station ID: " + to_string(idp));
+            logAction(LOG_DELETE, "S " + to_string(idp));
             return;
         }
 
@@ -123,14 +125,14 @@ void deleteById(unordered_map<int, Pipe>& pipes,
 // Сохранение в файл
 
 void saveToFile(unordered_map<int, Pipe>& pipes,
-                unordered_map<int, CompressorStation>& stations) {
-    string filename = readWord("Enter filename: ");
+                unordered_map<int, CompressorStation>& stations,
+                const string& filename) {
+    string fname = filename.empty() ? readWord("Enter filename: ") : filename;
 
-    ofstream file(filename);
+    ofstream file(fname);
 
     if (!file.is_open()) {
         cout << "Error opening file for writing!" << endl;
-        logAction("Failed to save file: " + filename);
         return;
     }
 
@@ -150,22 +152,22 @@ void saveToFile(unordered_map<int, Pipe>& pipes,
     file.close();
 
     cout << "Data saved to file!" << endl;
-    logAction("Saved data to file: " + filename);
+    logAction(LOG_SAVE, fname);
 }
 
 // Загрузка из файла
 
 void loadFromFile(unordered_map<int, Pipe>& pipes,
                   unordered_map<int, CompressorStation>& stations,
-                  int& idPipe, int& idStation) {
+                  int& idPipe, int& idStation,
+                  const string& filename) {
 
-    string filename = readWord("Enter filename: ");
+    string fname = filename.empty() ? readWord("Enter filename: ") : filename;
 
-    ifstream file(filename);
+    ifstream file(fname);
 
     if (!file.is_open()) {
         cout << "Error opening file for reading!" << endl;
-        logAction("Failed to load file: " + filename);
         return;
     }
 
@@ -217,7 +219,7 @@ void loadFromFile(unordered_map<int, Pipe>& pipes,
     file.close();
 
     cout << "Data loaded from file!" << endl;
-    logAction("Loaded data from file: " + filename);
+    logAction(LOG_LOAD, fname);
 }
 
 void printMenu() {
@@ -232,6 +234,7 @@ void printMenu() {
     cout << "8 - Delete object" << endl;
     cout << "9 - Search objects" << endl;
     cout << "10 - Batch edit pipes" << endl;
+    cout << "11 - Replay log" << endl;
     cout << "0 - Exit" << endl;
     cout << "================" << endl;
 }

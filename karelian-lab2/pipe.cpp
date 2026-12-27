@@ -15,7 +15,10 @@ void addPipe(unordered_map<int, Pipe>& pipes, int& idPipe) {
 
     pipes[idPipe++] = pipe;
 
-    logAction("Added pipe ID: " + to_string(pipe.id));
+    logAction(LOG_ADD_PIPE,
+              to_string(pipe.id) + " " + pipe.name + " " +
+              to_string(pipe.length) + " " + to_string(pipe.diameter) + " " +
+              to_string(pipe.underRepair));
 }
 
 void editPipe(unordered_map<int, Pipe>& pipes) {
@@ -28,12 +31,11 @@ void editPipe(unordered_map<int, Pipe>& pipes) {
 
         cout << "Pipe edited!" << endl;
 
-        logAction("Edited pipe ID: " + to_string(it->second.id));
+        logAction(LOG_EDIT_PIPE, to_string(it->second.id));
         return;
     }
 
     cout << "WRONG!" << endl;
-    logAction("Failed to edit pipe");
 }
 
 // Поиск труб по фильтру
@@ -78,7 +80,6 @@ void batchEditPipes(unordered_map<int, Pipe>& pipes) {
 
     if (found.empty()) {
         cout << "Nothing found!" << endl;
-        logAction("Batch edit: nothing found");
         return;
     }
     
@@ -99,10 +100,11 @@ void batchEditPipes(unordered_map<int, Pipe>& pipes) {
     if (choice == 0) {
         for (const auto& [id, pipe] : found) {
             pipes[id].underRepair = newRepair;
+            logAction(LOG_BATCH_EDIT,
+                      to_string(id) + " " + to_string(newRepair));
         }
 
         cout << "All found pipes edited!" << endl;
-        logAction("Batch edited all found pipes");
     }
     else if (choice == 1) {
         int idp = readInt("Enter pipe ID (0 to finish): ");
@@ -116,7 +118,8 @@ void batchEditPipes(unordered_map<int, Pipe>& pipes) {
                     cout << "Pipe edited!" << endl;
                     isFound = true;
 
-                    logAction("Batch edited pipe ID: " + to_string(idp));
+                    logAction(LOG_BATCH_EDIT,
+                              to_string(idp) + " " + to_string(newRepair));
                     break;
                 }
             }

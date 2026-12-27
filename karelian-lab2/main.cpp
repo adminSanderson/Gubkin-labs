@@ -66,13 +66,16 @@ int main() {
             batchEditPipes(pipes);
             break;
 
+        case 11:
+            logdebbuging("log.txt", pipes, stations, idPipe, idStation);
+            break;
+
         case 0:
-            logAction("Program closed");
+            logAction(LOG_EXIT);
             return 0;
 
         default:
             cout << "Invalid choice. Please try again." << endl;
-            logAction("Invalid menu choice");
         }
     }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <unordered_map>
 
 #include "pipe.h"
@@ -22,13 +23,16 @@ void deleteById(unordered_map<int, Pipe>& pipes,
 
 // Сохранение в файл
 
+// Имя файла можно не указывать - тогда оно спрашивается у пользователя.
 void saveToFile(unordered_map<int, Pipe>& pipes,
-                unordered_map<int, CompressorStation>& stations);
+                unordered_map<int, CompressorStation>& stations,
+                const string& filename = "");
 
 // Загрузка из файла
 
 void loadFromFile(unordered_map<int, Pipe>& pipes,
                   unordered_map<int, CompressorStation>& stations,
-                  int& idPipe, int& idStation);
+                  int& idPipe, int& idStation,
+                  const string& filename = "");
 
 void printMenu();

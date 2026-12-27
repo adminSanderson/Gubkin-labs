@@ -17,7 +17,11 @@ void addCompressorStation(unordered_map<int, CompressorStation>& stations,
 
     stations[idStation++] = station;
 
-    logAction("Added station ID: " + to_string(station.id));
+    logAction(LOG_ADD_STATION,
+              to_string(station.id) + " " + station.name + " " +
+              to_string(station.workshopecount) + " " +
+              to_string(station.workshopworkingcount) + " " +
+              to_string(station.stationClass));
 }
 
 void editStation(unordered_map<int, CompressorStation>& stations) {
@@ -30,12 +34,11 @@ void editStation(unordered_map<int, CompressorStation>& stations) {
 
         cout << "All workshops stopped!" << endl;
 
-        logAction("Edited station ID: " + to_string(it->second.id));
+        logAction(LOG_EDIT_STATION, to_string(it->second.id));
         return;
     }
 
     cout << "WRONG!" << endl;
-    logAction("Failed to edit station");
 }
 
 // Поиск КС по фильтру
@@ -76,8 +79,6 @@ unordered_map<int, CompressorStation> findStations(
     else {
         cout << "WRONG!" << endl;
     }
-
-    logAction("Searched compressor stations");
 
     return found;
 }
